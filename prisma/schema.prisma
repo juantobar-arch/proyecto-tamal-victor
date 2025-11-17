@@ -1,0 +1,33 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Persona {
+  id                String      @id @default(uuid())
+  documento         String      @unique
+  nombre            String
+  apellido          String
+  cargo             String
+  estado_actual     String      @default("afuera") // 'adentro' o 'afuera'
+  movimientos       Movimiento[]
+  fecha_creacion    DateTime    @default(now())
+  fecha_actualizacion DateTime  @updatedAt
+}
+
+model Movimiento {
+  id              String      @id @default(uuid())
+  tipo            String      // 'entrada' o 'salida'
+  persona         Persona     @relation(fields: [personaId], references: [id])
+  personaId       String
+  fecha_hora      DateTime    @default(now())
+  fecha_creacion  DateTime    @default(now())
+}
